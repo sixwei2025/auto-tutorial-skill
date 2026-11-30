@@ -351,10 +351,18 @@ class InterfaceRenderer:
                 rgb = (16, 185, 129)
                 if str(a.get('color', '')).lower() in ('#c8102e', 'red', 'brand'):
                     rgb = (200, 16, 46)
+                if a.get('spotlight', True):
+                    dim = float(a.get('dim', 0.42))
+                    spot = Image.new('RGBA', output.size, (0, 0, 0, 0))
+                    sd = ImageDraw.Draw(spot)
+                    sd.rectangle((0, 0, W, H), fill=(10, 14, 12, int(255 * dim * alpha)))
+                    sd.rounded_rectangle((x0, y0, x1, y1), radius=14, fill=(0, 0, 0, 0))
+                    overlay = Image.alpha_composite(spot, overlay)
+                    d = ImageDraw.Draw(overlay)
                 d.rounded_rectangle(
                     (x0, y0, x1, y1),
                     radius=14,
-                    fill=(*rgb, int(24 * alpha)),
+                    fill=(0, 0, 0, 0) if a.get('spotlight', True) else (*rgb, int(24 * alpha)),
                     outline=(*rgb, int(245 * alpha)),
                     width=4,
                 )
