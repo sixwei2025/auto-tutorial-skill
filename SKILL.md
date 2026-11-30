@@ -80,6 +80,13 @@ TV_PROJECT=/absolute/project /opt/homebrew/bin/python3.11 scripts/build_all.py -
 
 字幕需要实际语音校正时，在 manifest 之后修正 `sop.json` 的 captions，再从 audio/subs 接续；不要重新运行 manifest 覆盖已校正时间轴。`--from audio` 包含最终同步到本地片库；用户只要预览或不要同步时逐步调用到 mux 即可，不自动对外发布。
 
+### 局部改片事务引擎与声明式画面标注（2026-11-30 升级）
+
+- **局部改片提案 / 校验 / 回滚（`scripts/patch_project.py`）**：
+  - 针对已生成的 `project.json` / `sop.json` 做局部字幕、镜头或音频微调时，优先用 `python3 scripts/patch_project.py --project <工程目录> --patch patch.json` 先预览 `Before → After` 差异（内置单行 ≤22 字、术语/数字保护锁、镜头安全范围、标注防遮挡 4 道校验），确认无误后加 `--apply` 自动备份至 `.history/` 并落盘，按提示走最小范围续跑；如需撤销，执行 `--rollback` 即可一键恢复。
+- **声明式果味画面标注原语（`annotations[]`）**：
+  - 在 `project.json` 任意 `scenes[].annotations` 中可声明 `shortcut_pill`（毛玻璃键帽胶囊）、`step_badge`（左上角步骤浮标）、`focus_callout`（圆角高亮框 + ≤8 字短标签），由 `interface_renderer.py` 直接合成并带 `0.18s` 淡入淡出，单镜头同屏 ≤2 个且自动避让底部字幕区。
+
 界面渲染需要 Pillow、ffmpeg/ffprobe，封面模板仍需要可用的Playwright和浏览器。已有解释器可用就复用，不为了找错解释器重复安装环境，不修改网络设置。当前机器已验证 `/opt/homebrew/bin/python3.11`。
 
 ## 交付检查
@@ -103,6 +110,10 @@ TV_PROJECT=/absolute/project /opt/homebrew/bin/python3.11 scripts/build_all.py -
   - 同一界面讲解相邻 2~3 个重点时，直接平滑平移镜头（`Connected Pan`）过渡，严禁反复拉回 `1.0x` 全景造成视觉眩晕。
 - **界面停留上限**：
   - 满屏小字的真实软件界面干放不超过 `2.5 秒`，必须触发推近、光标点击反馈或关键数值高亮动效。
+- **L-Cut 操作衔接与状态反馈铁律（2026-11-21 升级）**：
+  - **L-Cut / J-Cut 错位衔接**：讲解切入软件实操前 `3~8 帧` 先出下一句引导语音（J-Cut），或操作演示完成后画面多停留 `4~6 帧` 完成态再切下一镜（L-Cut），让教程节奏呼吸自然。
+  - **步骤完成状态反馈**：关键操作点击/运行成功时，叠加轻量勾选高亮、微弹（`spring`）或轻音效反馈。
+  - **30ms 音频防爆音**：多段 VoiceBox 配音拼接边界强制加 `10~30ms` 淡入淡出，保持句间 `0.28s~0.40s` 自然气口。
 
 ## 视频标准结尾收口话术铁律（2026-11-18 统一强制要求）
 
